@@ -4,7 +4,8 @@
     <string name="home_heading_prefix">Add Proof of Age to your\n</string>
     <string name="home_heading_suffix">Age Verification App</string>
     <string name="home_subtitle">Securely transfer your verified age status for seamless access to age-restricted services.</string>
-    <string name="home_button_label">Add to AV App</string>
+    <string name="button_label">Add to AV App</string>
+    <string name="button_loading_label">Loading…</string>
     <string name="illustration_av_app_label">AV App</string>
     <string name="illustration_av_app_logo_description">Age Verification App logo</string>
 </resources>

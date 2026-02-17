@@ -1,5 +1,10 @@
 package eu.europa.ec.banking.ui.screen
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -10,9 +15,9 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -23,6 +28,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,9 +41,11 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import eu.europa.ec.banking.R
 import eu.europa.ec.banking.ui.theme.BankingSampleAppTheme
 import eu.europa.ec.banking.ui.theme.NavyDark
@@ -46,7 +56,41 @@ import eu.europa.ec.banking.ui.theme.SubtitleGray
 
 @Composable
 fun HomeScreen(
-    onAddToAvApp: () -> Unit = {}
+    viewModel: HomeViewModel = viewModel(),
+) {
+    val credentialOfferState by viewModel.state.collectAsState()
+    val context = LocalContext.current
+
+    LaunchedEffect(Unit) {
+        viewModel.events.collect { event ->
+            handleViewModelEvents(event, context)
+        }
+    }
+
+    val onAddButtonClicked = {viewModel.fetchCredentialOffer("")}
+
+    HomeScreenContent(credentialOfferState, onAddButtonClicked)
+}
+
+private fun handleViewModelEvents(event: HomeEvent, context: Context) {
+    when (event) {
+        is HomeEvent.OpenDeepLink -> {
+            Log.d("HomeScreen", "DeepLink received: ${event.deepLink}")
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(event.deepLink))
+            context.startActivity(intent)
+        }
+
+        is HomeEvent.ShowError -> {
+            Log.e("HomeScreen", "Error: ${event.message}")
+            Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+        }
+    }
+}
+
+@Composable
+private fun HomeScreenContent(
+    state: State,
+    onAddButtonClicked: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -55,7 +99,9 @@ fun HomeScreen(
     ) {
         TopBar()
         Content(
-            modifier = Modifier.weight(1f), onAddButtonClicked = onAddToAvApp
+            modifier = Modifier.weight(1f),
+            state = state,
+            onAddButtonClicked = onAddButtonClicked
         )
     }
 }
@@ -85,7 +131,9 @@ private fun TopBar() {
 
 @Composable
 private fun Content(
-    modifier: Modifier = Modifier, onAddButtonClicked: () -> Unit
+    modifier: Modifier = Modifier,
+    state: State,
+    onAddButtonClicked: () -> Unit
 ) {
     Column(
         modifier = modifier
@@ -103,7 +151,10 @@ private fun Content(
 
         Spacer(modifier = Modifier.weight(0.2f))
 
-        AddButton(onClick = onAddButtonClicked)
+        AddButton(
+            onClick = onAddButtonClicked,
+            isLoading = state is State.Loading
+        )
 
         Spacer(
             modifier = Modifier
@@ -213,9 +264,10 @@ private fun PhoneIcon() {
 }
 
 @Composable
-private fun AddButton(onClick: () -> Unit) {
+private fun AddButton(onClick: () -> Unit, isLoading: Boolean = false) {
     Button(
         onClick = onClick,
+        enabled = !isLoading,
         modifier = Modifier
             .fillMaxWidth()
             .height(52.dp),
@@ -225,7 +277,7 @@ private fun AddButton(onClick: () -> Unit) {
         )
     ) {
         Text(
-            text = stringResource(R.string.home_button_label),
+            text = stringResource(if (isLoading) R.string.button_loading_label else R.string.button_label),
             style = MaterialTheme.typography.labelLarge
         )
     }
@@ -235,6 +287,6 @@ private fun AddButton(onClick: () -> Unit) {
 @Composable
 private fun HomeScreenPreview() {
     BankingSampleAppTheme {
-        HomeScreen()
+        HomeScreenContent( State.Idle, {})
     }
 }
