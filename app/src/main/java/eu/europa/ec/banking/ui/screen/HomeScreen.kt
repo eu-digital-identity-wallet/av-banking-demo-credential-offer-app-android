@@ -1,3 +1,19 @@
+/*
+ * Copyright (c) 2026 European Commission
+ *
+ * Licensed under the EUPL, Version 1.2 or - as soon they will be approved by the European
+ * Commission - subsequent versions of the EUPL (the "Licence"); You may not use this work
+ * except in compliance with the Licence.
+ *
+ * You may obtain a copy of the Licence at:
+ * https://joinup.ec.europa.eu/software/page/eupl
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the Licence is distributed on an "AS IS" basis, WITHOUT WARRANTIES OR CONDITIONS OF
+ * ANY KIND, either express or implied. See the Licence for the specific language
+ * governing permissions and limitations under the Licence.
+ */
+
 package eu.europa.ec.banking.ui.screen
 
 import android.content.Context
@@ -67,7 +83,7 @@ fun HomeScreen(
         }
     }
 
-    val onAddButtonClicked = {viewModel.fetchCredentialOffer("")}
+    val onAddButtonClicked = { viewModel.requestCredentialOffer() }
 
     HomeScreenContent(credentialOfferState, onAddButtonClicked)
 }
@@ -83,6 +99,13 @@ private fun handleViewModelEvents(event: HomeEvent, context: Context) {
         is HomeEvent.ShowError -> {
             Log.e("HomeScreen", "Error: ${event.message}")
             Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+        }
+
+        is HomeEvent.ShowTxCode -> {
+            Log.d("HomeScreen", "TxCode: ${event.txCode}, DeepLink: ${event.deepLink}")
+            Toast.makeText(context, "TX Code: ${event.txCode}", Toast.LENGTH_LONG).show()
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(event.deepLink))
+            context.startActivity(intent)
         }
     }
 }
