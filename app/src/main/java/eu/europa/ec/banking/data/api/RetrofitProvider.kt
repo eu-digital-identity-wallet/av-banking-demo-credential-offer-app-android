@@ -3,6 +3,7 @@ package eu.europa.ec.banking.data.api
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.converter.scalars.ScalarsConverterFactory
 
 object RetrofitProvider {
@@ -19,9 +20,10 @@ object RetrofitProvider {
 
     private val retrofit: Retrofit by lazy {
         Retrofit.Builder()
-            .baseUrl("https://placeholder.eu/")
+            .baseUrl("https://backend.issuer.dev.ageverification.dev/")
             .client(okHttpClient)
             .addConverterFactory(ScalarsConverterFactory.create())
+            .addConverterFactory(GsonConverterFactory.create())
             .build()
     }
 

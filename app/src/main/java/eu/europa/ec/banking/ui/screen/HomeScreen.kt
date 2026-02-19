@@ -67,7 +67,7 @@ fun HomeScreen(
         }
     }
 
-    val onAddButtonClicked = {viewModel.fetchCredentialOffer("")}
+    val onAddButtonClicked = { viewModel.requestCredentialOffer() }
 
     HomeScreenContent(credentialOfferState, onAddButtonClicked)
 }
@@ -83,6 +83,13 @@ private fun handleViewModelEvents(event: HomeEvent, context: Context) {
         is HomeEvent.ShowError -> {
             Log.e("HomeScreen", "Error: ${event.message}")
             Toast.makeText(context, event.message, Toast.LENGTH_LONG).show()
+        }
+
+        is HomeEvent.ShowTxCode -> {
+            Log.d("HomeScreen", "TxCode: ${event.txCode}, DeepLink: ${event.deepLink}")
+            Toast.makeText(context, "TX Code: ${event.txCode}", Toast.LENGTH_LONG).show()
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(event.deepLink))
+            context.startActivity(intent)
         }
     }
 }
